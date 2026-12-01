@@ -18,7 +18,7 @@
   .stepper button { width: 52px; font-size: 26px; padding: 0; border: 1px solid #ccc; border-radius: 8px; background: #eee; color: #333; cursor: pointer; }
   #error { color: #c0392b; font-weight: bold; white-space: pre-line; margin: 8px 0; }
   #notice { color: #33608f; font-size: 14px; white-space: pre-line; margin: 8px 0; }
-  #chartWrap svg { width: 100%; height: auto; background: #fff; border: 1px solid #eee; border-radius: 8px; }
+  #chartWrap svg { width: 100%; height: auto; background: #fff; border: 1px solid #1d6745; border-radius: 8px; }
   .note { font-size: 12px; color: #888; text-align: center; }
   #kakaoBanner { background: #fff8d6; border: 1px solid #e6d375; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
   #kakaoBanner p { margin: 0 0 10px; font-size: 14px; color: #6b5a12; line-height: 1.5; }
@@ -213,6 +213,21 @@ function renderChart(result) {
     const w = row.capacity * SEAT + PAD * 2;
     s += rowSvg(RIGHT_EDGE - w, y, row.capacity, "bass", row.bass, "tenor", row.tenor, i, true, "right", rightGap, 1, false);
   });
+  // 왼쪽 의자 끝과 오른쪽 사선 사이의 여백에 트리를 놓는다.
+  s += `<g transform="translate(695 460) scale(2)" role="img" aria-label="크리스마스 트리">
+    <ellipse cy="65" rx="34" ry="5" fill="#e7eee7"/>
+    <path d="M-8 46 H8 L7 63 Q0 66 -7 63 Z" fill="#95633f"/>
+    <path d="M0 -54 Q8 -38 23 -23 Q25 -19 14 -19 Q27 0 37 9 Q40 14 25 14 Q36 32 50 43 Q55 48 43 51 Q0 60 -43 51 Q-55 48 -50 43 Q-36 32 -25 14 Q-40 14 -37 9 Q-27 0 -14 -19 Q-25 -19 -23 -23 Q-8 -38 0 -54 Z" fill="#1d6745"/>
+    <path d="M0 -53 Q-3 -34 -14 -19 Q-4 -20 7 -25 Q1 -10 -25 14 Q-11 14 13 4 Q5 24 -50 43 Q-35 27 -25 14 Q-40 14 -37 9 Q-25 -3 -14 -19 Q-25 -19 -23 -23 Q-9 -37 0 -53 Z" fill="#3e8962"/>
+    <path d="M-13 -19 Q-3 -13 16 -19 M-25 9 Q-5 19 29 6 M-40 40 Q-8 51 43 34" fill="none" stroke="#ecc367" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M0 -75 L4 -65 L15 -64 L7 -57 L9 -46 L0 -52 L-9 -46 L-7 -57 L-15 -64 L-4 -65 Z" fill="#f2c75c" stroke="#b78426" stroke-width="1"/>
+    <circle cx="5" cy="-32" r="3.5" fill="#fff2cb"/>
+    <circle cx="-12" cy="-7" r="4.5" fill="#db5a57"/>
+    <circle cx="14" cy="-2" r="4" fill="#fff2cb"/>
+    <circle cx="-19" cy="25" r="4" fill="#fff2cb"/>
+    <circle cx="3" cy="25" r="5" fill="#db5a57"/>
+    <circle cx="30" cy="29" r="4.5" fill="#db5a57"/>
+  </g>`;
   // 범례: 글자가 커서 한 줄에 넷이 안 들어가므로 2개씩 두 줄로 놓고,
   // 그 오른쪽 옆에 총원을 파트 이름보다 크게 적는다.
   const legendY = 785, legendRowGap = 72;
