@@ -18,7 +18,7 @@
   .stepper button { width: 52px; font-size: 26px; padding: 0; border: 1px solid #ccc; border-radius: 8px; background: #eee; color: #333; cursor: pointer; }
   #error { color: #c0392b; font-weight: bold; white-space: pre-line; margin: 8px 0; }
   #notice { color: #33608f; font-size: 14px; white-space: pre-line; margin: 8px 0; }
-  #chartWrap svg { width: 100%; height: auto; background: #fff; border: 1px solid #eee; border-radius: 8px; }
+  #chartWrap svg { display: block; width: 100%; height: auto; }
   .note { font-size: 12px; color: #888; text-align: center; }
   #kakaoBanner { background: #fff8d6; border: 1px solid #e6d375; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
   #kakaoBanner p { margin: 0 0 10px; font-size: 14px; color: #6b5a12; line-height: 1.5; }
@@ -164,6 +164,26 @@ function rowSvg(x, y, cap, leftPart, leftN, rightPart, rightN, rowIndex, zigzag,
   return s;
 }
 
+function christmasTreeSvg() {
+  return `<g id="christmasTree" transform="translate(${CHART_W / 2} 468)" role="img" aria-label="크리스마스트리">
+    <ellipse cy="177" rx="86" ry="8" fill="#e9f1ed"/>
+    <rect x="-11" y="142" width="22" height="34" rx="4" fill="#80533b"/>
+    <path d="M0 18 Q-33 100 -94 154 Q-56 168 0 163 Q56 168 94 154 Q33 100 0 18Z" fill="#14523c"/>
+    <path d="M0 18 Q-24 75 -70 119 Q-36 134 0 129 Q36 134 70 119 Q24 75 0 18Z" fill="#1e7251"/>
+    <path d="M0 18 Q-18 59 -47 86 Q-20 96 0 92 Q20 96 47 86 Q18 59 0 18Z" fill="#298460"/>
+    <path d="M-31 76 Q2 83 24 63 M-54 114 Q-3 126 49 102 M-73 150 Q0 164 72 136" fill="none" stroke="#f1c76c" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#e65159">
+      <circle cx="7" cy="54" r="6"/><circle cx="-34" cy="102" r="7"/>
+      <circle cx="32" cy="115" r="7"/><circle cx="-45" cy="141" r="7"/><circle cx="53" cy="143" r="7"/>
+    </g>
+    <g fill="#fff1bf">
+      <circle cx="-13" cy="69" r="4"/><circle cx="32" cy="86" r="5"/>
+      <circle cx="0" cy="106" r="5"/><circle cx="8" cy="141" r="6"/>
+    </g>
+    <path d="M0 0 L6 12 L19 14 L10 23 L12 36 L0 30 L-12 36 L-10 23 L-19 14 L-6 12Z" fill="#ffd66e" stroke="#cb8e27" stroke-width="2" stroke-linejoin="round"/>
+  </g>`;
+}
+
 function renderChart(result) {
   const counts = {
     soprano: result.left.reduce((a, r) => a + r.soprano, 0),
@@ -200,6 +220,8 @@ function renderChart(result) {
   const rightGap = gapOf(result.right.map((r, i) => ({ cap: r.capacity, total: r.bass + r.tenor, i })), 1);
   let s = `<svg id="chart" xmlns="http://www.w3.org/2000/svg" width="${CHART_W}" height="${CHART_H}" viewBox="0 0 ${CHART_W} ${CHART_H}">`;
   s += `<rect x="0" y="0" width="${CHART_W}" height="${CHART_H}" fill="#ffffff"/>`;
+  s += `<rect x="6" y="6" width="${CHART_W - 12}" height="${CHART_H - 12}" rx="16" fill="none" stroke="#c62838" stroke-width="8"/>`;
+  s += christmasTreeSvg();
   s += `<text x="${CHART_W / 2}" y="705" text-anchor="middle" font-family="sans-serif" font-size="${LABEL_SIZE}" fill="#666">▲ 앞 (지휘자석) · 지휘자가 바라본 방향</text>`;
   // 맨 앞줄(1줄)이 그림 아래쪽: 지휘자(맨 앞)가 바라본 모습 그대로
   result.left.forEach((row, i) => {
