@@ -98,7 +98,7 @@ function seatEmoji(cx, cy, part, size = 32) {
 //  - 오른쪽 블록: 왼쪽 끝에 베이스 인원, 오른쪽 끝에 테너 인원
 function rowSvg(x, y, cap, leftPart, leftN, rightPart, rightN, rowIndex, zigzag, anchor, blockGap, flushParity, leftBlock) {
   const w = cap * SEAT + PAD * 2;
-  let s = `<rect x="${x}" y="${y}" width="${w}" height="${BENCH_H}" rx="10" fill="#f5efe3" stroke="#c9bda5"/>`;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${BENCH_H}" rx="10" fill="#f5efe3" stroke="#237447" stroke-width="2.5"/>`;
   const total = leftN + rightN;
   if (total > 0) {
     const cy = y + BENCH_H / 2;
@@ -213,6 +213,17 @@ function renderChart(result) {
     const w = row.capacity * SEAT + PAD * 2;
     s += rowSvg(RIGHT_EDGE - w, y, row.capacity, "bass", row.bass, "tenor", row.tenor, i, true, "right", rightGap, 1, false);
   });
+  // 두 좌석 구역 사이의 통로에 크리스마스 트리를 그린다.
+  s += `<g transform="translate(645 297)" role="img" aria-label="크리스마스 트리">
+    <rect x="-7" y="38" width="14" height="16" rx="2" fill="#8a5336"/>
+    <path d="M0 -42 L25 -11 H15 L35 14 H23 L46 41 H-46 L-23 14 H-35 L-15 -11 H-25 Z" fill="#237447"/>
+    <path d="M0 -65 L4 -55 L15 -55 L7 -48 L10 -37 L0 -43 L-10 -37 L-7 -48 L-15 -55 L-4 -55 Z" fill="#e5ad38"/>
+    <circle cx="-10" cy="-12" r="4" fill="#f4cb64"/>
+    <circle cx="13" cy="3" r="4" fill="#e95852"/>
+    <circle cx="-19" cy="15" r="4" fill="#e95852"/>
+    <circle cx="0" cy="25" r="4" fill="#fff2cf"/>
+    <circle cx="24" cy="30" r="4" fill="#f4cb64"/>
+  </g>`;
   // 범례: 글자가 커서 한 줄에 넷이 안 들어가므로 2개씩 두 줄로 놓고,
   // 그 오른쪽 옆에 총원을 파트 이름보다 크게 적는다.
   const legendY = 785, legendRowGap = 72;
