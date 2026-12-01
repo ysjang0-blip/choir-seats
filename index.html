@@ -319,19 +319,19 @@ function loadChartImage(href) {
   return chartImages.get(href);
 }
 
-// 휴대폰에서도 보이도록 금색 띠에 밝고 어두운 선과 장식무늬를 더한다.
+// 휴대폰에서도 보이도록 빨간 띠에 밝고 어두운 선과 장식무늬를 더한다.
 function drawChartFrame(ctx) {
   ctx.save();
-  ctx.strokeStyle = "#c89b45";
+  ctx.strokeStyle = "#c33843";
   ctx.lineWidth = 12;
   ctx.strokeRect(10, 10, CHART_W - 20, CHART_H - 20);
-  ctx.strokeStyle = "#835c22";
+  ctx.strokeStyle = "#79202b";
   ctx.lineWidth = 1.5;
   ctx.strokeRect(3.5, 3.5, CHART_W - 7, CHART_H - 7);
-  ctx.strokeStyle = "#f3d990";
+  ctx.strokeStyle = "#f5a9aa";
   ctx.lineWidth = 2.2;
   ctx.strokeRect(10, 10, CHART_W - 20, CHART_H - 20);
-  ctx.strokeStyle = "#9f752e";
+  ctx.strokeStyle = "#9e2837";
   ctx.lineWidth = 1.8;
   ctx.strokeRect(18, 18, CHART_W - 36, CHART_H - 36);
 
@@ -341,8 +341,8 @@ function drawChartFrame(ctx) {
     ctx.lineTo(x, y + size); ctx.lineTo(x - size, y);
     ctx.closePath(); ctx.fill();
   };
-  ctx.fillStyle = "#835c22";
-  // 금색 띠의 반복무늬는 좌석·글자 바깥 여백에만 둔다.
+  ctx.fillStyle = "#79202b";
+  // 빨간 띠의 반복무늬는 좌석·글자 바깥 여백에만 둔다.
   for (let x = 70; x < CHART_W - 50; x += 70) {
     if (Math.abs(x - CHART_W / 2) < 85) continue; // 중앙 장식을 위한 공간
     diamond(x, 10, 3.4); diamond(x, CHART_H - 10, 3.4);
@@ -366,7 +366,7 @@ function drawChartFrame(ctx) {
     ctx.bezierCurveTo(...point(21, 23), ...point(33, 26), ...point(36, 17));
     ctx.stroke();
     diamond(...point(22, 22), 4);
-    ctx.fillStyle = "#c89b45";
+    ctx.fillStyle = "#c33843";
     ctx.beginPath(); ctx.moveTo(...point(11, 35));
     ctx.bezierCurveTo(...point(12, 24), ...point(21, 27), ...point(25, 23));
     ctx.bezierCurveTo(...point(24, 35), ...point(18, 38), ...point(11, 35));
@@ -375,16 +375,16 @@ function drawChartFrame(ctx) {
     ctx.bezierCurveTo(...point(24, 12), ...point(27, 21), ...point(23, 25));
     ctx.bezierCurveTo(...point(35, 24), ...point(38, 18), ...point(35, 11));
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#835c22";
+    ctx.fillStyle = "#79202b";
   };
-  ctx.strokeStyle = "#9f752e";
+  ctx.strokeStyle = "#9e2837";
   ctx.lineWidth = 2.1;
   corner(12, 12, 1, 1); corner(CHART_W - 12, 12, -1, 1);
   corner(12, CHART_H - 12, 1, -1); corner(CHART_W - 12, CHART_H - 12, -1, -1);
   // 상하 중앙의 대칭 덩굴 장식은 배치도와 범례가 없는 여백에 놓는다.
   const centerpiece = (y, dy) => {
     const x = CHART_W / 2;
-    ctx.strokeStyle = "#9f752e";
+    ctx.strokeStyle = "#9e2837";
     ctx.lineWidth = 2.2;
     for (const side of [-1, 1]) {
       const point = (a, b) => [x + a * side, y + b * dy];
@@ -393,17 +393,37 @@ function drawChartFrame(ctx) {
       ctx.bezierCurveTo(...point(25, 18), ...point(41, 27), ...point(50, 16));
       ctx.bezierCurveTo(...point(56, 11), ...point(53, 4), ...point(44, 8));
       ctx.stroke();
-      ctx.fillStyle = "#c89b45";
+      ctx.fillStyle = "#c33843";
       ctx.beginPath(); ctx.moveTo(...point(24, 12));
       ctx.bezierCurveTo(...point(29, 2), ...point(41, 5), ...point(47, 2));
       ctx.bezierCurveTo(...point(43, 13), ...point(32, 17), ...point(24, 12));
       ctx.closePath(); ctx.fill();
     }
-    ctx.fillStyle = "#9f752e"; diamond(x, y + 18 * dy, 6);
-    ctx.fillStyle = "#f3d990"; diamond(x, y + 18 * dy, 2.6);
+    ctx.fillStyle = "#9e2837"; diamond(x, y + 18 * dy, 6);
+    ctx.fillStyle = "#f5a9aa"; diamond(x, y + 18 * dy, 2.6);
   };
   centerpiece(10, 1); centerpiece(CHART_H - 10, -1);
   ctx.restore();
+}
+
+function christmasTreeSvg() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="190" height="186" viewBox="-95 -1 190 186">
+    <ellipse cy="177" rx="86" ry="8" fill="#e9f1ed"/>
+    <rect x="-11" y="142" width="22" height="34" rx="4" fill="#80533b"/>
+    <path d="M0 18 Q-33 100 -94 154 Q-56 168 0 163 Q56 168 94 154 Q33 100 0 18Z" fill="#14523c"/>
+    <path d="M0 18 Q-24 75 -70 119 Q-36 134 0 129 Q36 134 70 119 Q24 75 0 18Z" fill="#1e7251"/>
+    <path d="M0 18 Q-18 59 -47 86 Q-20 96 0 92 Q20 96 47 86 Q18 59 0 18Z" fill="#298460"/>
+    <path d="M-31 76 Q2 83 24 63 M-54 114 Q-3 126 49 102 M-73 150 Q0 164 72 136" fill="none" stroke="#f1c76c" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#e65159">
+      <circle cx="7" cy="54" r="6"/><circle cx="-34" cy="102" r="7"/>
+      <circle cx="32" cy="115" r="7"/><circle cx="-45" cy="141" r="7"/><circle cx="53" cy="143" r="7"/>
+    </g>
+    <g fill="#fff1bf">
+      <circle cx="-13" cy="69" r="4"/><circle cx="32" cy="86" r="5"/>
+      <circle cx="0" cy="106" r="5"/><circle cx="8" cy="141" r="6"/>
+    </g>
+    <path d="M0 0 L6 12 L19 14 L10 23 L12 36 L0 30 L-12 36 L-10 23 L-19 14 L-6 12Z" fill="#ffd66e" stroke="#cb8e27" stroke-width="2" stroke-linejoin="round"/>
+  </svg>`;
 }
 
 // SVG 이미지 디코딩을 거치지 않고 원본 좌표와 색을 직접 그린다.
@@ -463,6 +483,8 @@ async function svgToCanvas() {
     }
     ctx.restore();
   }
+  const tree = await loadChartImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(christmasTreeSvg()));
+  ctx.drawImage(tree, CHART_W / 2 - 95, 453);
   drawChartFrame(ctx);
   return canvas;
 }
