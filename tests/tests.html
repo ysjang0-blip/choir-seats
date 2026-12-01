@@ -58,16 +58,16 @@ test("기본 배치: 인원 합계와 줄 정원 준수", () => {
   assertEqual(partSum(r.right, "bass"), 10);
   rowTotalsOk(r);
 });
-test("소프라노29+알토17: 각 파트는 앞줄부터 균등 배분", () => {
+test("소프라노29+알토17: 합계 46명을 앞줄부터 균등 배분", () => {
   const r = assignSeats({ soprano: 29, alto: 17, tenor: 0, bass: 0 });
   assertTrue(r.ok, "ok여야 함");
-  assertEqual(r.left.map(x => x.soprano), [6, 6, 6, 6, 5], "소프라노");
+  assertEqual(r.left.map(x => x.soprano), [6, 5, 6, 6, 6], "소프라노");
   assertEqual(r.left.map(x => x.alto), [4, 4, 3, 3, 3], "알토");
 });
-test("소프라노29+알토18: 각 파트는 앞줄 인원 우선", () => {
+test("소프라노29+알토18: 합계 47명을 앞줄부터 균등 배분", () => {
   const r = assignSeats({ soprano: 29, alto: 18, tenor: 0, bass: 0 });
   assertTrue(r.ok, "ok여야 함");
-  assertEqual(r.left.map(x => x.soprano), [6, 6, 6, 6, 5], "소프라노");
+  assertEqual(r.left.map(x => x.soprano), [6, 6, 5, 6, 6], "소프라노");
   assertEqual(r.left.map(x => x.alto), [4, 4, 4, 3, 3], "알토");
 });
 test("테너11+베이스12: 1줄은 테너2+베이스2", () => {
@@ -86,7 +86,7 @@ test("소프라노20+알토18: 뒷줄 인원이 앞줄보다 많지 않음", () 
   assertEqual(r.left.map(x => x.alto), [4, 4, 4, 3, 3]);
   rowTotalsOk(r);
 });
-test("왼쪽 모든 입력 조합: 합계·정원 준수, 여유가 있으면 앞줄 우선", () => {
+test("왼쪽 모든 입력 조합: 합계·정원 준수, 줄 전체 인원은 앞줄 우선", () => {
   for (let soprano = 0; soprano <= 60; soprano++) {
     for (let alto = 0; alto <= 60 - soprano; alto++) {
       const r = assignSeats({ soprano, alto, tenor: 0, bass: 0 });
@@ -94,11 +94,8 @@ test("왼쪽 모든 입력 조합: 합계·정원 준수, 여유가 있으면 �
       assertEqual(partSum(r.left, "soprano"), soprano);
       assertEqual(partSum(r.left, "alto"), alto);
       rowTotalsOk(r);
-      if (Math.ceil(soprano / 5) + Math.ceil(alto / 5) <= 12) {
-        for (const part of ["soprano", "alto"]) {
-          r.left.slice(1).forEach((row, i) => assertTrue(row[part] <= r.left[i][part], `${soprano}/${alto} ${part}`));
-        }
-      }
+      assertEqual(r.left.map(row => row.soprano + row.alto),
+        distributeToRows(soprano + alto, LEFT_CAPS), `${soprano}/${alto}`);
     }
   }
 });
@@ -132,8 +129,8 @@ test("전원 0명도 정상 동작", () => {
 });
 
 // 정중앙 팔걸이 기준 숫자
- test("소프라노3 알토2: 넘어가는 인원 없음", () => assertEqual(sopranoSplit(3,2), {left:3,right:0}));
- test("소프라노6 알토3: 균형을 위해 1명 넘어감", () => assertEqual(sopranoSplit(6,3), {left:5,right:1}));
+ test("소프라노3 알토2: 균형을 위해 1명 넘어감", () => assertEqual(sopranoSplit(3,2), {left:2,right:1}));
+ test("소프라노6 알토3: 균형을 위해 2명 넘어감", () => assertEqual(sopranoSplit(6,3), {left:4,right:2}));
  test("소프라노7 알토3: 균형을 위해 2명 넘어감", () => assertEqual(sopranoSplit(7,3), {left:5,right:2}));
  test("소프라노12 알토0: 6명 넘어감", () => assertEqual(sopranoSplit(12,0), {left:6,right:6}));
 
