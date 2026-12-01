@@ -18,7 +18,7 @@
   .stepper button { width: 52px; font-size: 26px; padding: 0; border: 1px solid #ccc; border-radius: 8px; background: #eee; color: #333; cursor: pointer; }
   #error { color: #c0392b; font-weight: bold; white-space: pre-line; margin: 8px 0; }
   #notice { color: #33608f; font-size: 14px; white-space: pre-line; margin: 8px 0; }
-  #chartWrap svg { width: 100%; height: auto; background: #fff; border: 1px solid #eee; border-radius: 8px; }
+  #chartWrap svg { width: 100%; height: auto; background: #fff; border: 1px solid #1d6745; border-radius: 8px; }
   .note { font-size: 12px; color: #888; text-align: center; }
   #kakaoBanner { background: #fff8d6; border: 1px solid #e6d375; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
   #kakaoBanner p { margin: 0 0 10px; font-size: 14px; color: #6b5a12; line-height: 1.5; }
@@ -200,7 +200,6 @@ function renderChart(result) {
   const rightGap = gapOf(result.right.map((r, i) => ({ cap: r.capacity, total: r.bass + r.tenor, i })), 1);
   let s = `<svg id="chart" xmlns="http://www.w3.org/2000/svg" width="${CHART_W}" height="${CHART_H}" viewBox="0 0 ${CHART_W} ${CHART_H}">`;
   s += `<rect x="0" y="0" width="${CHART_W}" height="${CHART_H}" fill="#ffffff"/>`;
-  s += `<rect x="12" y="12" width="${CHART_W - 24}" height="${CHART_H - 24}" rx="14" fill="none" stroke="#1d6745" stroke-width="6"/>`;
   s += `<text x="${CHART_W / 2}" y="705" text-anchor="middle" font-family="sans-serif" font-size="${LABEL_SIZE}" fill="#666">▲ 앞 (지휘자석) · 지휘자가 바라본 방향</text>`;
   // 맨 앞줄(1줄)이 그림 아래쪽: 지휘자(맨 앞)가 바라본 모습 그대로
   result.left.forEach((row, i) => {
@@ -215,7 +214,7 @@ function renderChart(result) {
     s += rowSvg(RIGHT_EDGE - w, y, row.capacity, "bass", row.bass, "tenor", row.tenor, i, true, "right", rightGap, 1, false);
   });
   // 왼쪽 의자 끝과 오른쪽 사선 사이의 여백에 트리를 놓는다.
-  s += `<g transform="translate(682 347)" role="img" aria-label="크리스마스 트리">
+  s += `<g transform="translate(695 460) scale(2)" role="img" aria-label="크리스마스 트리">
     <ellipse cy="65" rx="34" ry="5" fill="#e7eee7"/>
     <path d="M-8 46 H8 L7 63 Q0 66 -7 63 Z" fill="#95633f"/>
     <path d="M0 -54 Q8 -38 23 -23 Q25 -19 14 -19 Q27 0 37 9 Q40 14 25 14 Q36 32 50 43 Q55 48 43 51 Q0 60 -43 51 Q-55 48 -50 43 Q-36 32 -25 14 Q-40 14 -37 9 Q-27 0 -14 -19 Q-25 -19 -23 -23 Q-8 -38 0 -54 Z" fill="#1d6745"/>
