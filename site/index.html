@@ -116,10 +116,13 @@ function rowSvg(x, y, cap, leftPart, leftN, rightPart, rightN, rowIndex, zigzag,
     const xs = [];
     const sopranoOnRight = straightLeft && leftN === STRAIGHT_ROW_LIMITS.soprano ? 1 : 0;
     if (straightLeft) {
+      // 만석일 때 양끝까지 닿는 간격을 인원이 적은 줄에도 그대로 쓴다.
+      const seatsPerRow = STRAIGHT_ROW_LIMITS.soprano + STRAIGHT_ROW_LIMITS.alto;
+      const gap = (w - 2 * (PAD + R)) / (seatsPerRow - 1);
       // 오른쪽 첫 자리는 여섯 번째 소프라노 자리다. 알토는 항상 그다음 열부터 앉는다.
-      for (let k = leftN - sopranoOnRight - 1; k >= 0; k--) xs.push(middle - (k + 0.5) * SEAT);
-      if (sopranoOnRight) xs.push(middle + 0.5 * SEAT);
-      for (let k = 0; k < rightN; k++) xs.push(middle + (k + 1.5) * SEAT);
+      for (let k = leftN - sopranoOnRight - 1; k >= 0; k--) xs.push(middle - (k + 0.5) * gap);
+      if (sopranoOnRight) xs.push(middle + 0.5 * gap);
+      for (let k = 0; k < rightN; k++) xs.push(middle + (k + 1.5) * gap);
     } else if (leftBlock) {
       const leftCount = Math.ceil(total / 2);
       const rightCount = total - leftCount;
