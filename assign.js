@@ -1,6 +1,7 @@
 // 찬양대 좌석 구조 (고정)
 const LEFT_CAPS = [12, 12, 12, 12, 12]; // 왼쪽 블록: 소프라노(왼쪽)·알토(오른쪽)
 const RIGHT_CAPS = [8, 10, 12, 14];     // 오른쪽 블록: 베이스(왼쪽)·테너(오른쪽), 뒤로 갈수록 넓어지는 사다리꼴
+const STRAIGHT_ROW_LIMITS = { soprano: 6, alto: 4 };
 
 // count명을 모든 줄에 최대한 균등하게 나눈다. 나머지는 앞줄부터 1명씩 추가.
 // 좌석 수가 작은 줄이 정원을 넘으면 여유가 가장 큰 줄로 넘긴다.
@@ -61,27 +62,26 @@ function balanceToTargets(a, b, targets) {
   }
 }
 
-// 왼쪽은 두 파트의 합계를 앞줄부터 균등하게 배분한다.
+// 왼쪽은 각 파트의 인원이 뒤로 갈수록 늘지 않도록 앞줄부터 균등 배분한다.
 function frontFirstLeft(soprano, alto) {
   const sop = distributeToRows(soprano, LEFT_CAPS);
   const alt = distributeToRows(alto, LEFT_CAPS);
+  if (sop.every((n, i) => n + alt[i] <= LEFT_CAPS[i])) return [sop, alt];
+
+  // 앞줄 우선이면 첫 줄에는 각 파트 평균의 올림 이상이 필요하다.
+  // 그 합이 12석을 넘는 경우 두 파트 모두 앞줄 우선을 지킬 수 없으므로,
+  // 이때만 정원을 우선해 줄 전체 인원을 앞줄부터 균등하게 맞춘다.
   balanceToTargets(sop, alt, distributeToRows(soprano + alto, LEFT_CAPS));
   return [sop, alt];
 }
 
-// 팔걸이 양쪽에 균등 배분한다. 홀수일 때만 오른쪽에 1명 더 앉힌다.
-function leftSeatSplit(total) {
-  const right = Math.ceil(total / 2);
-  return { left: total - right, right };
-}
-
-// 소프라노는 왼쪽, 알토는 오른쪽 순서를 유지하며 실제 팔걸이 위치로 나눈다.
+// 정중앙 팔걸이 양쪽은 각각 6석이다.
 function sopranoSplit(soprano, alto) {
-  const left = Math.min(soprano, leftSeatSplit(soprano + alto).left);
+  const left = Math.min(soprano, Math.ceil((soprano + alto) / 2));
   return { left, right: soprano - left };
 }
 
-function assignSeats(counts) {
+function assignSeats(counts, straightLeft = false) {
   const errors = [];
   const names = { soprano: "소프라노", alto: "알토", tenor: "테너", bass: "베이스" };
   for (const key of Object.keys(names)) {
@@ -91,9 +91,16 @@ function assignSeats(counts) {
     }
   }
   if (errors.length === 0) {
-    const leftCap = LEFT_CAPS.reduce((a, b) => a + b, 0);   // 60
-    const rightCap = RIGHT_CAPS.reduce((a, b) => a + b, 0); // 32
-    if (counts.soprano + counts.alto > leftCap) {
+    const leftCap = LEFT_CAPS.reduce((a, b) => a + b, 0);
+    const rightCap = RIGHT_CAPS.reduce((a, b) => a + b, 0);
+    if (straightLeft) {
+      for (const [part, perRow] of Object.entries(STRAIGHT_ROW_LIMITS)) {
+        const limit = perRow * LEFT_CAPS.length;
+        if (counts[part] > limit) {
+          errors.push(`새 배치에서 ${names[part]}는 최대 ${limit}명까지 앉을 수 있습니다. (입력 ${counts[part]}명)`);
+        }
+      }
+    } else if (counts.soprano + counts.alto > leftCap) {
       errors.push(`좌석이 부족합니다: 소프라노+알토 ${counts.soprano + counts.alto}명 (왼쪽 블록 최대 ${leftCap}명)`);
     }
     if (counts.bass + counts.tenor > rightCap) {
@@ -102,7 +109,11 @@ function assignSeats(counts) {
   }
   if (errors.length > 0) return { ok: false, errors };
 
-  const [sop, alto] = frontFirstLeft(counts.soprano, counts.alto);
+  // 각 파트의 앞줄을 정원까지 채운 뒤 다음 줄로 넘어간다.
+  const fillFront = (count, perRow) => LEFT_CAPS.map((_, i) => Math.min(perRow, Math.max(0, count - i * perRow)));
+  const [sop, alto] = straightLeft
+    ? [fillFront(counts.soprano, STRAIGHT_ROW_LIMITS.soprano), fillFront(counts.alto, STRAIGHT_ROW_LIMITS.alto)]
+    : frontFirstLeft(counts.soprano, counts.alto);
   const bass = distributeToRows(counts.bass, RIGHT_CAPS);
   const tenor = distributeToRows(counts.tenor, RIGHT_CAPS);
   balanceToTargets(bass, tenor, fillTargets(counts.bass + counts.tenor, RIGHT_CAPS, 1));
@@ -115,5 +126,5 @@ function assignSeats(counts) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { LEFT_CAPS, RIGHT_CAPS, distributeToRows, fillTargets, balanceToTargets, leftSeatSplit, sopranoSplit, assignSeats };
+  module.exports = { LEFT_CAPS, RIGHT_CAPS, distributeToRows, fillTargets, balanceToTargets, sopranoSplit, assignSeats };
 }
