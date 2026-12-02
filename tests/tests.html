@@ -148,6 +148,44 @@ test("전원 0명도 정상 동작", () => {
   rowTotalsOk(r);
 });
 
+// ---- 행사용(event.html): 의자 수보다 많은 인원 ----
+const EVENT_LIMITS = { leftMax: 150, rightMax: 80 };
+const BIG = { soprano: 84, alto: 49, tenor: 35, bass: 32 };
+test("행사용 200명: 정원 초과도 배치되고 파트 합계가 맞음", () => {
+  const r = assignSeats(BIG, false, EVENT_LIMITS);
+  assertTrue(r.ok, "ok여야 함");
+  assertEqual(partSum(r.left, "soprano"), 84);
+  assertEqual(partSum(r.left, "alto"), 49);
+  assertEqual(partSum(r.right, "tenor"), 35);
+  assertEqual(partSum(r.right, "bass"), 32);
+});
+test("행사용 200명: 줄별 인원이 고르고 빈자리 없음", () => {
+  const r = assignSeats(BIG, false, EVENT_LIMITS);
+  const left = r.left.map(x => x.soprano + x.alto);
+  assertTrue(Math.max(...left) - Math.min(...left) <= 1, `왼쪽 ${left}`);
+  for (let i = 1; i < left.length; i++) assertTrue(left[i] <= left[i - 1], `왼쪽 뒷줄이 더 많음 ${left}`);
+  const right = r.right.map(x => x.bass + x.tenor);
+  for (let i = 1; i < right.length; i++) assertTrue(right[i] >= right[i - 1], `오른쪽 ${right}`);
+  r.left.forEach((row, i) => assertTrue(row.soprano + row.alto >= row.capacity, `왼쪽 ${i + 1}줄 빈자리`));
+  r.right.forEach((row, i) => assertTrue(row.bass + row.tenor >= row.capacity, `오른쪽 ${i + 1}줄 빈자리`));
+});
+test("평소 페이지(옵션 없음)는 200명이면 여전히 오류", () => {
+  const r = assignSeats(BIG);
+  assertTrue(!r.ok, "실패해야 함");
+  assertTrue(r.errors.length === 2 && r.errors[0].includes("최대 60명") && r.errors[1].includes("최대 44명"), "오류 문구");
+});
+test("행사용 한도(왼쪽 150, 오른쪽 80)를 넘으면 오류", () => {
+  const r = assignSeats({ soprano: 100, alto: 51, tenor: 41, bass: 40 }, false, EVENT_LIMITS);
+  assertTrue(!r.ok, "실패해야 함");
+  assertTrue(r.errors.length === 2 && r.errors[0].includes("최대 150명") && r.errors[1].includes("최대 80명"), "오류 문구");
+});
+test("정원 이하에서는 fillTargets가 정원을 넘지 않음", () => {
+  for (let n = 0; n <= 44; n++) {
+    const t = fillTargets(n, RIGHT_CAPS, 1);
+    t.forEach((v, i) => assertTrue(v <= RIGHT_CAPS[i], `${n}명 ${i + 1}줄`));
+  }
+});
+
 // 정중앙 팔걸이 기준 숫자
  test("소프라노3 알토2: 넘어가는 인원 없음", () => assertEqual(sopranoSplit(3,2), {left:3,right:0}));
  test("소프라노6 알토3: 균형을 위해 1명 넘어감", () => assertEqual(sopranoSplit(6,3), {left:5,right:1}));
