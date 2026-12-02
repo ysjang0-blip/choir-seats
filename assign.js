@@ -32,13 +32,15 @@ const SEAT_W = 38, PERSON_R = 15;
 // (인원-0.5)칸(반 칸 물러나는 줄)이다. 한 명씩, 추가해도 폭 부담(필요 폭/의자 폭)이
 // 가장 작은 줄에 넣는다(동률이면 앞줄부터). 그래야 간격을 최대한 벌려 의자를 채울 수 있다.
 // flushParity: 끝에 바짝 붙는 줄의 홀짝 (왼쪽 블록 0 = 1·3·5줄, 오른쪽 블록 1 = 2·4줄)
+// 의자 수보다 많으면(행사용) 모든 줄이 꽉 찬 뒤에 같은 기준으로 계속 촘촘히 넣는다.
 function fillTargets(count, capacities, flushParity) {
   const inner = capacities.map(c => c * SEAT_W - PERSON_R * 2);
   const rows = capacities.map(() => 0);
   for (let k = 0; k < count; k++) {
     let best = -1, bestLoad = Infinity;
+    const allFull = rows.every((r, i) => r >= capacities[i]);
     capacities.forEach((cap, i) => {
-      if (rows[i] >= cap) return;
+      if (rows[i] >= cap && !allFull) return;
       const d = rows[i] + 1 - (i % 2 === flushParity ? 1 : 0.5);
       const load = d / inner[i];
       if (load < bestLoad - 1e-9) { bestLoad = load; best = i; }
@@ -81,7 +83,9 @@ function sopranoSplit(soprano, alto) {
   return { left, right: soprano - left };
 }
 
-function assignSeats(counts, straightLeft = false) {
+// options.leftMax / rightMax: 블록별 최대 인원. 주지 않으면 의자 수(60/44)다.
+// 행사용 페이지(event.html)는 더 큰 값을 주어 한 줄에 의자 수보다 많이 세운다.
+function assignSeats(counts, straightLeft = false, options = {}) {
   const errors = [];
   const names = { soprano: "소프라노", alto: "알토", tenor: "테너", bass: "베이스" };
   for (const key of Object.keys(names)) {
@@ -91,8 +95,8 @@ function assignSeats(counts, straightLeft = false) {
     }
   }
   if (errors.length === 0) {
-    const leftCap = LEFT_CAPS.reduce((a, b) => a + b, 0);
-    const rightCap = RIGHT_CAPS.reduce((a, b) => a + b, 0);
+    const leftCap = options.leftMax ?? LEFT_CAPS.reduce((a, b) => a + b, 0);    // 기본 60
+    const rightCap = options.rightMax ?? RIGHT_CAPS.reduce((a, b) => a + b, 0); // 기본 44
     if (straightLeft) {
       for (const [part, perRow] of Object.entries(STRAIGHT_ROW_LIMITS)) {
         const limit = perRow * LEFT_CAPS.length;
