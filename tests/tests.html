@@ -70,6 +70,23 @@ test("소프라노29+알토18: 각 파트는 앞줄 인원 우선", () => {
   assertEqual(r.left.map(x => x.soprano), [6, 6, 6, 6, 5], "소프라노");
   assertEqual(r.left.map(x => x.alto), [4, 4, 4, 3, 3], "알토");
 });
+test("새 배치: 소프라노 6명과 알토 4명씩 채우고 베이스·테너는 기존 배치와 동일", () => {
+  const counts = { soprano: 29, alto: 17, bass: 11, tenor: 12 };
+  const r = assignSeats(counts, true);
+  assertTrue(r.ok);
+  assertEqual(r.left.map(row => row.soprano), [6, 6, 6, 6, 5]);
+  assertEqual(r.left.map(row => row.alto), [4, 4, 4, 4, 1]);
+  assertEqual(r.right, assignSeats(counts).right);
+});
+test("새 배치: 파트별 정원을 따로 검사", () => {
+  const counts = { soprano: 30, alto: 20, bass: 0, tenor: 0 };
+  const r = assignSeats(counts, true);
+  assertTrue(r.ok);
+  assertEqual(r.left.map(row => row.soprano + row.alto), [10, 10, 10, 10, 10]);
+  assertTrue(!assignSeats({ ...counts, soprano: 31, alto: 0 }, true).ok);
+  assertTrue(!assignSeats({ ...counts, soprano: 0, alto: 21 }, true).ok);
+  assertTrue(assignSeats({ ...counts, soprano: 0, alto: 21 }).ok);
+});
 test("테너11+베이스12: 1줄은 테너2+베이스2", () => {
   const r = assignSeats({ soprano: 0, alto: 0, tenor: 11, bass: 12 });
   assertTrue(r.ok, "ok여야 함");
